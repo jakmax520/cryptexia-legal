@@ -11,6 +11,10 @@
             "comment": "Cryptexia share link; phrase is in the URL fragment"
           },
           {
+            "/": "/s/",
+            "comment": "Trailing-slash share link"
+          },
+          {
             "/": "/s/*",
             "comment": "Share link path variants"
           }
