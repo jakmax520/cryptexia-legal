@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Cryptexia · 加入共享保险库</title>
+  <meta name="description" content="在 Cryptexia 中加入共享保险库">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .phrase-card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin: 22px 0;
+    }
+    .phrase {
+      font: 15px/1.7 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      word-break: break-word;
+      margin: 8px 0 16px;
+      white-space: pre-wrap;
+    }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .button {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      border: 0;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .button.secondary {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid var(--line);
+    }
+    .button:active { opacity: .85; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>加入共享保险库</h1>
+    <p class="meta">Cryptexia · 加密共享</p>
+  </header>
+
+  <p id="status">正在读取邀请…</p>
+
+  <section id="invite" class="phrase-card" hidden>
+    <p class="meta">共享短语</p>
+    <div id="phrase" class="phrase"></div>
+    <div class="actions">
+      <button id="copy" class="button" type="button">复制短语</button>
+      <a id="open" class="button secondary" href="#">在 Cryptexia 中打开</a>
+    </div>
+  </section>
+
+  <p class="meta">
+    如果“在 Cryptexia 中打开”没有反应，请复制上面的共享短语，
+    打开 Cryptexia → 加入共享保险库，粘贴短语即可。
+  </p>
+  <p class="meta">
+    短语只保存在当前页面地址的 # 后，不会发送到服务器。
+    请只把此页面转发给接收方。
+  </p>
+
+  <footer>© 2026 Cryptexia. All rights reserved.</footer>
+</main>
+
+<script>
+(function () {
+  var status = document.getElementById('status');
+  var invite = document.getElementById('invite');
+  var phraseEl = document.getElementById('phrase');
+  var openEl = document.getElementById('open');
+  var copyEl = document.getElementById('copy');
+  var phrase = '';
+
+  try {
+    phrase = decodeURIComponent(location.hash.slice(1)).trim();
+  } catch (e) {
+    phrase = '';
+  }
+
+  var words = phrase ? phrase.split(/\s+/).filter(Boolean) : [];
+  if (words.length < 6 || words.length > 12) {
+    status.textContent = '邀请链接不完整。请让发送方重新分享，或手动粘贴共享短语加入。';
+    return;
+  }
+
+  status.hidden = true;
+  invite.hidden = false;
+  phraseEl.textContent = words.join(' ');
+  openEl.href = 'cryptexia://join#' + encodeURIComponent(words.join(' '));
+
+  copyEl.addEventListener('click', function () {
+    var text = words.join(' ');
+    var done = function () {
+      copyEl.textContent = '已复制';
+      setTimeout(function () { copyEl.textContent = '复制短语'; }, 1800);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else {
+      fallback();
+    }
+    function fallback() {
+      var area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      try { document.execCommand('copy'); done(); } catch (e) {}
+      document.body.removeChild(area);
+    }
+  });
+})();
+</script>
+</body>
+</html>
