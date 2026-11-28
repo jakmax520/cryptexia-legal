@@ -1,0 +1,21 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "79B4DZK295.app.cryptexia.ios"
+        ],
+        "components": [
+          {
+            "/": "/s",
+            "comment": "Cryptexia share link; phrase is in the URL fragment"
+          },
+          {
+            "/": "/s/*",
+            "comment": "Share link path variants"
+          }
+        ]
+      }
+    ]
+  }
+}

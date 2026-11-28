@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Cryptexia · 加入共享保险库</title>
+  <meta name="description" content="在 Cryptexia 中加入共享保险库">
+  <meta property="og:title" content="Cryptexia 共享保险库邀请">
+  <meta property="og:description" content="打开链接或复制共享短语，在 Cryptexia 中加入共享保险库。">
+  <meta property="og:type" content="website">
+  <meta name="format-detection" content="telephone=no">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+  <style>
+    :root { color-scheme: light dark; --bg:#fff; --fg:#1d1d1f; --muted:#6e6e73; --line:#d2d2d7; --accent:#0066cc; --card:#f5f5f7; }
+    @media (prefers-color-scheme: dark) { :root { --bg:#000; --fg:#f5f5f7; --muted:#a1a1a6; --line:#38383a; --accent:#2997ff; --card:#1c1c1e; } }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.75 -apple-system,BlinkMacSystemFont,"SF Pro SC","PingFang SC","Microsoft YaHei",sans-serif; }
+    main { max-width:760px; margin:0 auto; padding:48px 20px 72px; }
+    h1 { font-size:30px; margin:0 0 6px; }
+    .meta { color:var(--muted); font-size:14px; margin:4px 0; }
+    .card { background:var(--card); border-radius:14px; padding:18px 20px; margin:22px 0; }
+    .phrase { font:15px/1.7 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; word-break:break-word; white-space:pre-wrap; margin:8px 0 16px; }
+    .actions { display:flex; gap:12px; flex-wrap:wrap; }
+    .button { display:inline-block; background:var(--accent); color:#fff; border:0; border-radius:10px; padding:11px 16px; font:inherit; font-weight:600; cursor:pointer; text-decoration:none; }
+    .button.secondary { background:transparent; color:var(--accent); border:1px solid var(--line); }
+    [hidden] { display:none !important; }
+    footer { margin-top:48px; padding-top:18px; border-top:1px solid var(--line); color:var(--muted); font-size:13px; }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>加入共享保险库</h1>
+    <p class="meta">Cryptexia · 加密共享</p>
+  </header>
+
+  <p id="status">正在读取邀请…</p>
+
+  <section id="invite" class="card" hidden>
+    <p class="meta">共享短语</p>
+    <div id="phrase" class="phrase"></div>
+    <div class="actions">
+      <button id="copy" class="button" type="button">复制短语</button>
+      <a id="open" class="button secondary" href="cryptexia://join">在 Cryptexia 中打开</a>
+    </div>
+  </section>
+
+  <p class="meta">如果“在 Cryptexia 中打开”没有反应，请复制短语，打开 Cryptexia → 加入共享保险库，粘贴短语。</p>
+  <p class="meta">短语只从当前页面地址的 # 后读取，不会发送到服务器。请只转发给接收方。</p>
+
+  <footer>© 2026 Cryptexia. All rights reserved.</footer>
+</main>
+<script>
+(function () {
+  var status = document.getElementById('status');
+  var invite = document.getElementById('invite');
+  var phraseEl = document.getElementById('phrase');
+  var openEl = document.getElementById('open');
+  var copyEl = document.getElementById('copy');
+  var phrase = '';
+  try { phrase = decodeURIComponent(location.hash.slice(1)).trim(); } catch (e) { phrase = ''; }
+  var words = phrase ? phrase.split(/\s+/).filter(Boolean) : [];
+  if (words.length < 6 || words.length > 12) {
+    status.textContent = '邀请链接不完整。请打开 Cryptexia → 加入共享保险库，输入发送方单独发送的短语。';
+    return;
+  }
+  status.hidden = true;
+  invite.hidden = false;
+  var normalized = words.join(' ');
+  phraseEl.textContent = normalized;
+  openEl.href = 'cryptexia://join#' + encodeURIComponent(normalized);
+  copyEl.addEventListener('click', function () {
+    var done = function () { copyEl.textContent = '已复制'; setTimeout(function () { copyEl.textContent = '复制短语'; }, 1800); };
+    var fallback = function () {
+      var area = document.createElement('textarea');
+      area.value = normalized; area.setAttribute('readonly', ''); area.style.position = 'fixed'; area.style.opacity = '0';
+      document.body.appendChild(area); area.select();
+      try { document.execCommand('copy'); done(); } catch (e) {}
+      document.body.removeChild(area);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(normalized).then(done, fallback);
+    else fallback();
+  });
+})();
+</script>
+</body>
+</html>
